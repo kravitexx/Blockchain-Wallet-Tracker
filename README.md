@@ -182,5 +182,3 @@ This application is for educational and informational purposes only. Always veri
 - Font Awesome for icons
 
 ---
-
-**Built with ❤️ by Cascade**
