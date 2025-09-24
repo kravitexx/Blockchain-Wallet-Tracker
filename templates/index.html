@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blockchain Wallet Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --light-bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--light-bg) 0%, #e2e8f0 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .navbar .text-muted {
+            color: var(--text-muted) !important;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 8px;
+            padding: 10px 24px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-outline-light {
+            color: var(--text-dark);
+            border-color: var(--border-color);
+            background: var(--card-bg);
+        }
+
+        .btn-outline-light:hover {
+            color: white;
+            background: var(--text-muted);
+            border-color: var(--text-muted);
+            transform: translateY(-2px);
+        }
+
+        .form-control, .form-select {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            color: var(--text-dark);
+            border-radius: 8px;
+            padding: 12px 16px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: var(--card-bg);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+            color: var(--text-dark);
+        }
+
+        .form-select option {
+            background: var(--card-bg);
+            color: var(--text-dark);
+        }
+
+        .text-muted {
+            color: var(--text-muted) !important;
+        }
+
+        .crypto-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin: 2px;
+        }
+
+        .crypto-btc { background: rgba(247, 147, 26, 0.2); color: #f7931a; }
+        .crypto-eth { background: rgba(98, 126, 234, 0.2); color: #627eea; }
+        .crypto-ltc { background: rgba(191, 191, 191, 0.2); color: #bfbfbf; }
+        .crypto-doge { background: rgba(198, 166, 50, 0.2); color: #c6a632; }
+        .crypto-bch { background: rgba(0, 204, 102, 0.2); color: #00cc66; }
+        .crypto-xrp { background: rgba(0, 122, 255, 0.2); color: #007aff; }
+
+        .transaction-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--primary-color);
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .transaction-item:hover {
+            background: var(--card-bg);
+            transform: translateX(5px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .tx-received { border-left-color: var(--success-color); }
+        .tx-sent { border-left-color: var(--danger-color); }
+
+        .balance-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.05), rgba(139, 92, 246, 0.05));
+            border: 2px solid rgba(99, 102, 241, 0.15);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.1);
+        }
+
+        .spinner-border {
+            width: 1.5rem;
+            height: 1.5rem;
+        }
+
+        .alert {
+            border-radius: 12px;
+            border: none;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: #065f46;
+            border: 2px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: #991b1b;
+            border: 2px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .alert-info {
+            background: rgba(99, 102, 241, 0.1);
+            color: #3730a3;
+            border: 2px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .crypto-icon {
+            width: 32px;
+            height: 32px;
+            margin-right: 12px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-light">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-cube me-2"></i>
+                Blockchain Wallet Tracker
+            </a>
+            <span class="text-muted">
+                <i class="fas fa-shield-alt me-1"></i>
+                Secure Validation
+            </span>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <!-- Main Card -->
+                <div class="card shadow-lg mb-4">
+                    <div class="card-body p-4">
+                        <h2 class="card-title mb-4">
+                            <i class="fas fa-search me-2"></i>
+                            Validate & Track Wallet
+                        </h2>
+                        
+                        <!-- Input Form -->
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label for="walletAddress" class="form-label">
+                                    <i class="fas fa-wallet me-1"></i>
+                                    Wallet Address
+                                </label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="walletAddress" 
+                                       placeholder="Enter cryptocurrency wallet address..."
+                                       autocomplete="off">
+                                <small class="text-muted mt-1">
+                                    Supports: Bitcoin, Ethereum, Litecoin, Dogecoin, BCH, Ripple
+                                </small>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="cryptoType" class="form-label">
+                                    <i class="fas fa-coins me-1"></i>
+                                    Cryptocurrency
+                                </label>
+                                <select class="form-select" id="cryptoType">
+                                    <option value="auto">Auto-Detect</option>
+                                    <option value="btc">Bitcoin (BTC)</option>
+                                    <option value="eth">Ethereum (ETH)</option>
+                                    <option value="ltc">Litecoin (LTC)</option>
+                                    <option value="doge">Dogecoin (DOGE)</option>
+                                    <option value="bch">Bitcoin Cash (BCH)</option>
+                                    <option value="xrp">Ripple (XRP)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2 mt-4">
+                            <button class="btn btn-primary" onclick="validateAddress()">
+                                <i class="fas fa-check-circle me-2"></i>
+                                Validate Address
+                            </button>
+                            <button class="btn btn-outline-light" onclick="getBalance()">
+                                <i class="fas fa-wallet me-2"></i>
+                                Check Balance
+                            </button>
+                            <button class="btn btn-outline-light" onclick="getTransactions()">
+                                <i class="fas fa-history me-2"></i>
+                                View Transactions
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Container -->
+                <div id="resultsContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Get crypto icon
+        function getCryptoIcon(crypto) {
+            const icons = {
+                'btc': 'fab fa-bitcoin',
+                'eth': 'fab fa-ethereum',
+                'ltc': 'fas fa-coins',
+                'doge': 'fas fa-dog',
+                'bch': 'fab fa-bitcoin',
+                'xrp': 'fas fa-water'
+            };
+            return icons[crypto.toLowerCase()] || 'fas fa-cube';
+        }
+
+        // Validate wallet address
+        async function validateAddress() {
+            const address = document.getElementById('walletAddress').value.trim();
+            const cryptoType = document.getElementById('cryptoType').value;
+            
+            if (!address) {
+                showAlert('Please enter a wallet address', 'danger');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const response = await fetch('/validate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ address, crypto_type: cryptoType })
+                });
+
+                const data = await response.json();
+                displayValidationResult(data);
+            } catch (error) {
+                showAlert('Error validating address: ' + error.message, 'danger');
+            }
+        }
+
+        // Get wallet balance
+        async function getBalance() {
+            const address = document.getElementById('walletAddress').value.trim();
+            const cryptoType = document.getElementById('cryptoType').value;
+            
+            if (!address) {
+                showAlert('Please enter a wallet address', 'danger');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const response = await fetch('/balance', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ address, crypto_type: cryptoType })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    showAlert(data.error, 'danger');
+                } else {
+                    displayBalance(data);
+                }
+            } catch (error) {
+                showAlert('Error fetching balance: ' + error.message, 'danger');
+            }
+        }
+
+        // Get transactions
+        async function getTransactions() {
+            const address = document.getElementById('walletAddress').value.trim();
+            const cryptoType = document.getElementById('cryptoType').value;
+            
+            if (!address) {
+                showAlert('Please enter a wallet address', 'danger');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const response = await fetch('/transactions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        address, 
+                        crypto_type: cryptoType,
+                        limit: 10 
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    showAlert(data.error, 'danger');
+                } else {
+                    displayTransactions(data);
+                }
+            } catch (error) {
+                showAlert('Error fetching transactions: ' + error.message, 'danger');
+            }
+        }
+
+        // Display validation result
+        function displayValidationResult(result) {
+            const container = document.getElementById('resultsContainer');
+            
+            if (result.valid) {
+                container.innerHTML = `
+                    <div class="alert alert-success fade-in">
+                        <h5 class="alert-heading">
+                            <i class="fas fa-check-circle me-2"></i>
+                            Valid Wallet Address!
+                        </h5>
+                        <hr>
+                        <p class="mb-1"><strong>Cryptocurrency:</strong> ${result.cryptocurrency || result.crypto_type.toUpperCase()}</p>
+                        <p class="mb-1"><strong>Address Type:</strong> ${result.type || 'Standard'}</p>
+                        ${result.auto_detected ? '<p class="mb-0"><small class="text-muted">Auto-detected</small></p>' : ''}
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="alert alert-danger fade-in">
+                        <h5 class="alert-heading">
+                            <i class="fas fa-times-circle me-2"></i>
+                            Invalid Wallet Address
+                        </h5>
+                        <p class="mb-0">${result.error || 'The address format is not valid.'}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Display balance
+        function displayBalance(data) {
+            const container = document.getElementById('resultsContainer');
+            container.innerHTML = `
+                <div class="balance-card fade-in">
+                    <h4 class="mb-3">
+                        <i class="${getCryptoIcon(data.cryptocurrency || 'btc')} me-2"></i>
+                        ${data.cryptocurrency || 'Cryptocurrency'} Balance
+                    </h4>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value">${data.balance || 0}</div>
+                            <div class="stat-label">Current Balance</div>
+                        </div>
+                        ${data.total_received !== undefined ? `
+                        <div class="stat-item">
+                            <div class="stat-value">${data.total_received}</div>
+                            <div class="stat-label">Total Received</div>
+                        </div>` : ''}
+                        ${data.total_sent !== undefined ? `
+                        <div class="stat-item">
+                            <div class="stat-value">${data.total_sent}</div>
+                            <div class="stat-label">Total Sent</div>
+                        </div>` : ''}
+                        ${data.n_tx !== undefined ? `
+                        <div class="stat-item">
+                            <div class="stat-value">${data.n_tx}</div>
+                            <div class="stat-label">Transactions</div>
+                        </div>` : ''}
+                    </div>
+                    ${data.note ? `<p class="text-muted mt-3 mb-0"><small>${data.note}</small></p>` : ''}
+                </div>
+            `;
+        }
+
+        // Display transactions
+        function displayTransactions(data) {
+            const container = document.getElementById('resultsContainer');
+            
+            let transactionsHtml = '';
+            if (data.transactions && data.transactions.length > 0) {
+                transactionsHtml = data.transactions.map(tx => `
+                    <div class="transaction-item ${tx.type === 'received' ? 'tx-received' : 'tx-sent'}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">
+                                    <i class="fas fa-${tx.type === 'received' ? 'arrow-down text-success' : 'arrow-up text-danger'} me-2"></i>
+                                    ${tx.type === 'received' ? 'Received' : 'Sent'}
+                                </h6>
+                                <p class="text-muted mb-1">
+                                    <small>${tx.hash ? tx.hash.substring(0, 20) + '...' : 'N/A'}</small>
+                                </p>
+                                <p class="text-muted mb-0">
+                                    <small>${tx.time || 'Pending'}</small>
+                                </p>
+                            </div>
+                            <div class="text-end">
+                                <h5 class="mb-1 ${tx.type === 'received' ? 'text-success' : 'text-danger'}">
+                                    ${tx.type === 'received' ? '+' : '-'}${Math.abs(tx.amount)}
+                                </h5>
+                                ${tx.confirmations !== undefined ? `
+                                <small class="text-muted">
+                                    ${tx.confirmations} confirmations
+                                </small>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                transactionsHtml = '<p class="text-center text-muted">No transactions found</p>';
+            }
+            
+            container.innerHTML = `
+                <div class="card fade-in">
+                    <div class="card-body">
+                        <h4 class="card-title mb-3">
+                            <i class="fas fa-history me-2"></i>
+                            Transaction History
+                        </h4>
+                        ${transactionsHtml}
+                        ${data.note ? `<p class="text-muted mt-3 mb-0"><small>${data.note}</small></p>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Show loading spinner
+        function showLoading() {
+            const container = document.getElementById('resultsContainer');
+            container.innerHTML = `
+                <div class="text-center p-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Show alert message
+        function showAlert(message, type) {
+            const container = document.getElementById('resultsContainer');
+            container.innerHTML = `
+                <div class="alert alert-${type} fade-in">
+                    <i class="fas fa-${type === 'danger' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+                    ${message}
+                </div>
+            `;
+        }
+
+        // Example addresses for testing
+        const examples = {
+            btc: '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa',
+            eth: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb',
+            ltc: 'LQTpS3VaYTjCr4s9Y1t5zbeY26zevf7Fb3'
+        };
+
+        // Add enter key support
+        document.getElementById('walletAddress').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                validateAddress();
+            }
+        });
+    </script>
+</body>
+</html>
